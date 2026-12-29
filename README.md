@@ -44,4 +44,7 @@ venv/bin/pytest
 Targets are set by `WEEKDAY_TARGET_KM` and `WEEKEND_TARGET_KM`. Every logged distance counts
 towards the total, whatever the activity.
 
+The name, dedication and links shown on the page come from `.env`; see `.env.example`.
+Facts about MND on the main page come from My Name'5 Doddie Foundation and the NHS.
+
 Fonts in `static/fonts` are under the SIL Open Font Licence or the licence beside them.
