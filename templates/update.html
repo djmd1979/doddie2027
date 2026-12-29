@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Daily update – Doddie Aid 2027{% endblock %}
+{% block main %}
+<div class="narrow">
+  <h1>Daily update</h1>
+  {% if not text %}
+  <p>Your first update will be ready on 1 January 2027.</p>
+  {% else %}
+  <form method="get" class="day">
+    <label for="day">Day to report</label>
+    <input id="day" name="day" type="date" min="{{ first }}" max="{{ last }}" value="{{ day }}">
+    <button class="button quiet">Show this day</button>
+  </form>
+  <pre id="update-text" class="message">{{ text }}</pre>
+  <p class="actions">
+    <a class="button" href="{{ share_url }}" target="_blank" rel="noopener">Share on WhatsApp</a>
+    <button class="button quiet" id="copy" type="button" hidden>Copy text</button>
+    <span id="copied" role="status"></span>
+  </p>
+  <p class="hint">WhatsApp opens with this text ready. You choose the chat and press send.</p>
+  <script src="{{ url_for('static', filename='copy.js') }}"></script>
+  {% endif %}
+</div>
+{% endblock %}

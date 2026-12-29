@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% set who = name or "I" %}
+{% block title %}{{ name ~ "’s " if name }}Doddie Aid 2027{% endblock %}
+{% block head %}
+<meta name="description" content="{{ target|km }} km in January 2027 for My Name’5 Doddie Foundation. See the progress so far.">
+<meta property="og:title" content="{{ name ~ '’s ' if name }}Doddie Aid 2027">
+<meta property="og:description" content="{{ target|km }} km in January for My Name’5 Doddie Foundation. See the progress so far.">
+<meta property="og:type" content="website">
+{% if site_url %}<meta property="og:url" content="{{ site_url }}/">
+<meta property="og:image" content="{{ site_url }}{{ url_for('static', filename='share.png') }}">{% endif %}
+{% endblock %}
+{% block main %}
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <pattern id="tartan" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="#1d5fa8"/>
+      <g fill="#0b2545" fill-opacity=".55">
+        <rect x="14" width="30" height="100"/><rect x="62" width="12" height="100"/>
+        <rect y="14" width="100" height="30"/><rect y="62" width="100" height="12"/>
+      </g>
+      <g fill="#ffc72c" fill-opacity=".9">
+        <rect x="27" width="4" height="100"/><rect y="27" width="100" height="4"/>
+      </g>
+      <g fill="#fff" fill-opacity=".75">
+        <rect x="86" width="3" height="100"/><rect y="86" width="100" height="3"/>
+      </g>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="hero">
+  <section class="story">
+    {% if days_to_go > 0 %}
+    <h1>{{ target|km }} km in January, for Doddie</h1>
+    <p class="lead">It starts in {{ days_to_go }} day{{ "s" if days_to_go != 1 }}, on 1 January. Come back then to see each day filled in.</p>
+    {% else %}
+    <h1>{{ done|km }} km {{ "covered" if finished else "down" }}{% if done < target %}, {{ (target - done)|km }} {{ "short of" if finished else "to go" }}{{ " " ~ (target|km) if finished }}{% endif %}</h1>
+    <p class="lead">{% if done >= target %}Target of {{ target|km }} km reached.{% else %}The target is {{ target|km }} km by 31 January.{% endif %}
+    {% if status %}{{ "Finished" if finished else "At the end of yesterday:" }} {{ status }}.{% endif %}</p>
+    {% endif %}
+    <p>{{ name or "This challenge" }} is {{ "taking" if name else "part of" }} {{ "part in " if name }}Doddie Aid, raising money for My Name’5 Doddie Foundation and its search for treatments for motor neurone disease. The plan is {{ targets.weekday|km }} km each weekday and {{ targets.weekend|km }} km on Saturdays and Sundays.</p>
+    {% if justgiving %}<p><a class="button" href="{{ justgiving }}">Donate on JustGiving</a></p>{% endif %}
+  </section>
+
+  <section class="cloth" aria-labelledby="cloth-title">
+    <h2 id="cloth-title">January, day by day</h2>
+    <p class="hint">Each square fills with tartan as that day’s target is covered.</p>
+    <table>
+      <thead><tr>{% for d in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}<th scope="col">{{ d }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for week in weeks %}<tr>
+        {% for c in week %}
+        {% if not c %}<td class="pad"></td>{% else %}
+        <td class="{{ 'met' if c.met }} {{ 'today' if c.is_today }} {{ 'future' if c.future }}"{% if c.is_today %} aria-current="date"{% endif %}><div class="cell">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect y="{{ 100 - c.fill }}" width="100" height="{{ c.fill }}" fill="url(#tartan)"/></svg>
+          <span class="date">{{ c.date.day }}</span>
+          <span class="km">{% if c.future %}<span class="sr">target </span>{{ c.goal|km }}{% else %}{{ c.km|km }}<span class="sr"> of {{ c.goal|km }}</span>{% endif %}<span class="sr"> km{{ ", target met" if c.met }}</span></span>
+        </div></td>{% endif %}
+        {% endfor %}
+      </tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Figures are kilometres. Days still to come show their target.</p>
+  </section>
+</div>
+
+<section class="recent">
+  <h2>Activities</h2>
+  {% if activities %}
+  <p>{{ activities|length }} logged, {{ done|km }} km ({{ done|miles }} miles){% if minutes %} and {{ minutes }} minutes{% endif %}.</p>
+  <ul class="list">
+  {% for a in activities %}
+    <li>
+      <span class="when">{{ a.activity_date|day_name }}</span>
+      <strong>{{ a.kind }}</strong>
+      <span class="much">{% if a.distance_km %}{{ a.distance_km|km }} km{% endif %}{% if a.distance_km and a.minutes %}, {% endif %}{% if a.minutes %}{{ a.minutes }} min{% endif %}</span>
+      {% if a.note %}<span class="note">{{ a.note }}</span>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p>Nothing logged yet.</p>{% endif %}
+</section>
+{% endblock %}
+{% block footer %}
+<footer>
+  <p>This is a personal page, not run by My Name’5 Doddie Foundation. <a href="https://www.myname5doddie.co.uk/take-action/doddie-aid/">About Doddie Aid</a>{% if not logged_in %} · <a href="{{ url_for('login') }}">Log in</a>{% endif %}</p>
+</footer>
+{% endblock %}

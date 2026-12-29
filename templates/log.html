@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit activity" if editing else "Log an activity" }} – Doddie Aid 2027{% endblock %}
+{% block main %}
+<div class="narrow">
+  <h1>{{ "Edit activity" if editing else "Log an activity" }}</h1>
+  {% if not open %}
+  <p>Logging opens on 1 January 2027.</p>
+  {% else %}
+  {% if errors %}<ul class="error" role="alert">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <fieldset class="kinds">
+      <legend>Activity</legend>
+      {% for k in kinds %}<label><input type="radio" name="kind" value="{{ k }}" {{ "checked" if k == activity.kind }} required><span>{{ k }}</span></label>{% endfor %}
+    </fieldset>
+    <label for="activity_date">Date</label>
+    <input id="activity_date" name="activity_date" type="date" min="{{ first }}" max="{{ last }}" value="{{ activity.activity_date }}" required>
+    <div class="pair">
+      <div><label for="distance_km">Distance (km)</label>
+      <input id="distance_km" name="distance_km" type="number" inputmode="decimal" step="0.01" min="0" max="500" value="{{ activity.distance_km }}"></div>
+      <div><label for="minutes">Time (minutes)</label>
+      <input id="minutes" name="minutes" type="number" inputmode="numeric" step="1" min="0" max="1440" value="{{ activity.minutes }}"></div>
+    </div>
+    <label for="note">Note (optional)</label>
+    <input id="note" name="note" maxlength="200" value="{{ activity.note }}" aria-describedby="note-help">
+    <p class="hint" id="note-help">Everyone can read this, so leave out places you’d rather keep private.</p>
+    <button class="button">{{ "Save changes" if editing else "Save activity" }}</button>
+    {% if editing %}<a href="{{ url_for('log') }}">Cancel</a>{% endif %}
+  </form>
+  {% endif %}
+
+  {% if editing %}
+  <details class="delete">
+    <summary>Delete this activity</summary>
+    <form method="post" action="{{ url_for('delete', activity_id=editing) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <p>This can’t be undone.</p>
+      <button class="button danger">Delete activity</button>
+    </form>
+  </details>
+  {% elif activities %}
+  <h2>Logged so far</h2>
+  <p class="hint">Miles are shown for copying into the Doddie Aid app.</p>
+  <ul class="list">
+  {% for a in activities %}
+    <li>
+      <span class="when">{{ a.activity_date|day_name }}</span>
+      <strong>{{ a.kind }}</strong>
+      <span class="much">{% if a.distance_km %}{{ a.distance_km|km }} km ({{ a.distance_km|miles }} mi){% endif %}{% if a.distance_km and a.minutes %}, {% endif %}{% if a.minutes %}{{ a.minutes }} min{% endif %}</span>
+      <a href="{{ url_for('edit', activity_id=a.id) }}">Edit<span class="sr"> {{ a.kind }} on {{ a.activity_date|day_name }}</span></a>
+      {% if a.note %}<span class="note">{{ a.note }}</span>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}
