@@ -15,7 +15,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--mist); color: var(--navy); font: 1.0625rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; }
 h1, h2, .home { font-family: "Alfa Slab One", Georgia, serif; font-weight: 400; line-height: 1.08; text-wrap: balance; }
-h1 { font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4rem); margin: 0 0 1rem; }
+h1 { font-size: clamp(2.1rem, 1.4rem + 2.7vw, 3.5rem); margin: 0 0 1rem; }
 h2 { font-size: 1.4rem; margin: 0 0 .4rem; }
 a { color: var(--loch); }
 :focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; box-shadow: 0 0 0 3px var(--gold); }
@@ -32,7 +32,6 @@ a { color: var(--loch); }
 main { max-width: 76rem; margin: auto; padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 3rem); }
 .hero { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); }
 @media (min-width: 60rem) { .hero { grid-template-columns: 5fr 6fr; align-items: center; } }
-.lead { font-size: 1.25rem; line-height: 1.4; }
 .story p { max-width: 34rem; }
 
 .button { display: inline-block; background: var(--gold); color: var(--navy); font: inherit; font-weight: 700; text-decoration: none; border: 2px solid var(--gold); border-radius: 6px; padding: .65rem 1.2rem; cursor: pointer; }
@@ -55,6 +54,15 @@ main { max-width: 76rem; margin: auto; padding: clamp(1.5rem, 4vw, 3.5rem) clamp
 .km { bottom: 0; right: 0; font-weight: 700; font-size: clamp(.8rem, .6rem + .8vw, 1.1rem); }
 .future .date, .future .km { background: none; }
 .future .km { font-weight: 400; color: var(--slate); }
+
+.join { font-weight: 700; font-size: 1.15rem; }
+.join span { font-weight: 400; }
+.score { font-size: 1.25rem; line-height: 1.4; border-left: 6px solid var(--gold); padding-left: 1rem; }
+.score strong { display: block; font-family: "Alfa Slab One", Georgia, serif; font-weight: 400; font-size: 1.7rem; line-height: 1.2; }
+.signed { font-weight: 700; }
+.about { margin-top: clamp(2.5rem, 6vw, 4.5rem); padding: clamp(1.5rem, 4vw, 2.5rem); background: var(--paper); border-radius: 6px; display: grid; gap: 2rem clamp(2rem, 5vw, 4rem); }
+@media (min-width: 52rem) { .about { grid-template-columns: 1fr 1fr; } }
+.about p { max-width: 36rem; }
 
 .recent { margin-top: clamp(2.5rem, 6vw, 4.5rem); max-width: 46rem; }
 .list { list-style: none; margin: 1rem 0; padding: 0; }

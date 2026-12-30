@@ -10,17 +10,17 @@
 </head>
 <body>
 <header class="bar">
-  <a class="home" href="{{ url_for('index') }}">Doddie Aid 2027</a>
-  <nav aria-label="Main">
+  {% block banner %}<a class="home" href="{{ url_for('index') }}">Back to the main page</a>{% endblock %}
   {% if logged_in %}
+  <nav aria-label="Main">
     <a href="{{ url_for('log') }}">Log</a>
     <a href="{{ url_for('update') }}">Update</a>
     <form method="post" action="{{ url_for('logout') }}">
       <input type="hidden" name="csrf" value="{{ csrf_token() }}">
       <button class="link">Log out</button>
     </form>
-  {% endif %}
   </nav>
+  {% endif %}
 </header>
 <main>
 {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}

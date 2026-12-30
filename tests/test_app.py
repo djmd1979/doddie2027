@@ -59,7 +59,7 @@ def test_target_is_130_km():
 def test_public_page_shows_logged_activity(don, app):
     assert add(don).status_code == 302
     page = app.test_client().get("/").text
-    assert "5.2 km down, 124.8 to go" in page
+    assert "5.2 km so far, 124.8 to go" in page
     assert "Cold &amp; wet" in page
     assert "9.8 km behind plan" in page  # 15 km planned by the end of 4 January
     assert "Edit" not in page
@@ -67,9 +67,19 @@ def test_public_page_shows_logged_activity(don, app):
 
 def test_before_and_after_the_challenge(app):
     app.config["TODAY"] = date(2026, 12, 30)
-    assert "It starts in 2 days" in app.test_client().get("/").text
+    assert "2 days to go" in app.test_client().get("/").text
     app.config["TODAY"] = date(2027, 2, 2)
-    assert "0 km covered, 130 short of 130" in app.test_client().get("/").text
+    page = app.test_client().get("/").text
+    assert "0 km covered" in page and "Finished 130 km behind plan" in page
+
+
+def test_dedication_and_official_link(app):
+    page = app.test_client().get("/").text
+    assert "130 km in January, for Doddie</h1>" in page
+    app.config["DEDICATED_TO"] = "Doddie & Gran"
+    page = app.test_client().get("/").text
+    assert "130 km in January, for Doddie &amp; Gran</h1>" in page
+    assert "Join in with Doddie Aid 2027" in page
 
 
 @pytest.mark.parametrize("path", ["/log", "/log/1", "/update"])
@@ -111,7 +121,7 @@ def test_edit_and_delete(don):
     add(don)
     post(don, "/log/1", page="/log/1", activity_date="2027-01-05", kind="Walking",
          distance_km="3", minutes="", note="")
-    assert "3 km down" in don.get("/").text
+    assert "3 km so far" in don.get("/").text
     post(don, "/log/1/delete", page="/log/1")
     assert "Nothing logged yet" in don.get("/").text
     assert don.get("/log/1").status_code == 404

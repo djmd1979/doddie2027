@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% set who = name or "I" %}
+{% set doddie_aid = "https://www.myname5doddie.co.uk/take-action/doddie-aid/" %}
+{% block banner %}<a class="join" href="{{ doddie_aid }}">Join in with Doddie Aid 2027 <span>on the official page</span></a>{% endblock %}
 {% block title %}{{ name ~ "’s " if name }}Doddie Aid 2027{% endblock %}
 {% block head %}
 <meta name="description" content="{{ target|km }} km in January 2027 for My Name’5 Doddie Foundation. See the progress so far.">
@@ -30,15 +31,15 @@
 
 <div class="hero">
   <section class="story">
+    <h1>{{ target|km }} km in January, for {{ dedicated_to }}</h1>
     {% if days_to_go > 0 %}
-    <h1>{{ target|km }} km in January, for Doddie</h1>
-    <p class="lead">It starts in {{ days_to_go }} day{{ "s" if days_to_go != 1 }}, on 1 January. Come back then to see each day filled in.</p>
+    <p class="score"><strong>{{ days_to_go }} day{{ "s" if days_to_go != 1 }} to go</strong> until the start on 1 January.</p>
     {% else %}
-    <h1>{{ done|km }} km {{ "covered" if finished else "down" }}{% if done < target %}, {{ (target - done)|km }} {{ "short of" if finished else "to go" }}{{ " " ~ (target|km) if finished }}{% endif %}</h1>
-    <p class="lead">{% if done >= target %}Target of {{ target|km }} km reached.{% else %}The target is {{ target|km }} km by 31 January.{% endif %}
-    {% if status %}{{ "Finished" if finished else "At the end of yesterday:" }} {{ status }}.{% endif %}</p>
+    <p class="score"><strong>{{ done|km }} km {{ "covered" if finished else "so far" }}{% if done < target and not finished %}, {{ (target - done)|km }} to go{% endif %}</strong>
+    {% if done >= target %}The {{ target|km }} km target is reached.{% elif status %}{{ "Finished" if finished else "At the end of yesterday:" }} {{ status }}.{% endif %}</p>
     {% endif %}
-    <p>{{ name or "This challenge" }} is {{ "taking" if name else "part of" }} {{ "part in " if name }}Doddie Aid, raising money for My Name’5 Doddie Foundation and its search for treatments for motor neurone disease. The plan is {{ targets.weekday|km }} km each weekday and {{ targets.weekend|km }} km on Saturdays and Sundays.</p>
+    <p>I’m running and walking through January for Doddie Aid, to raise money for My Name’5 Doddie Foundation and its search for treatments for motor neurone disease (MND). My plan is {{ targets.weekday|km }} km each weekday and {{ targets.weekend|km }} km on Saturdays and Sundays.</p>
+    {% if name %}<p class="signed">{{ name }}</p>{% endif %}
     {% if justgiving %}<p><a class="button" href="{{ justgiving }}">Donate on JustGiving</a></p>{% endif %}
   </section>
 
@@ -64,6 +65,20 @@
   </section>
 </div>
 
+<section class="about" aria-labelledby="mnd-title">
+  <div>
+    <h2 id="mnd-title">What is MND?</h2>
+    <p>Motor neurone disease affects the nerves that carry messages from the brain to the muscles. As muscles weaken, people lose the ability to walk, talk, eat and breathe. It moves at a different pace for each person, and there is no cure yet.</p>
+    <p>Up to 5,000 adults in the UK are living with MND at any one time, and around 1 in 300 people will die from it.</p>
+    <p><a href="https://www.myname5doddie.co.uk/understanding-mnd/learn-about-mnd/">Read more about MND from My Name’5 Doddie Foundation</a></p>
+  </div>
+  <div>
+    <h2>Who was Doddie?</h2>
+    <p>Doddie Weir played rugby for Scotland. After he was diagnosed with MND, he set up My Name’5 Doddie Foundation to fund research into treatments. Doddie Aid is its January challenge: any exercise counts, and anyone can join in at any point in the month.</p>
+    <p><a class="button quiet" href="{{ doddie_aid }}">Take part in Doddie Aid</a></p>
+  </div>
+</section>
+
 <section class="recent">
   <h2>Activities</h2>
   {% if activities %}
@@ -83,6 +98,6 @@
 {% endblock %}
 {% block footer %}
 <footer>
-  <p>This is a personal page, not run by My Name’5 Doddie Foundation. <a href="https://www.myname5doddie.co.uk/take-action/doddie-aid/">About Doddie Aid</a>{% if not logged_in %} · <a href="{{ url_for('login') }}">Log in</a>{% endif %}</p>
+  <p>This is a personal page, not run by My Name’5 Doddie Foundation.{% if not logged_in %} <a href="{{ url_for('login') }}">Log in</a>{% endif %}</p>
 </footer>
 {% endblock %}
