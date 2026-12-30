@@ -32,7 +32,6 @@ def create_app(config=None):
         SITE_URL=env("SITE_URL", "").rstrip("/"),
         PERSON_NAME=env("PERSON_NAME", ""),
         DEDICATED_TO=env("DEDICATED_TO", "Doddie"),
-        DEDICATION=env("DEDICATION", ""),
         JUSTGIVING_URL=env("JUSTGIVING_URL", ""),
         TARGETS=progress.Targets(Decimal(env("WEEKDAY_TARGET_KM", "5")),
                                  Decimal(env("WEEKEND_TARGET_KM", "2.5"))),
@@ -179,7 +178,7 @@ def register_routes(app):
             weeks=progress.calendar(activities, targets, now),
             days_to_go=(progress.START - now).days, finished=now > progress.END,
             name=app.config["PERSON_NAME"], dedicated_to=app.config["DEDICATED_TO"],
-            dedication=app.config["DEDICATION"], justgiving=app.config["JUSTGIVING_URL"],
+            justgiving=app.config["JUSTGIVING_URL"],
             site_url=app.config["SITE_URL"])
 
     @app.get("/healthz")

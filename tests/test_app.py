@@ -76,10 +76,9 @@ def test_before_and_after_the_challenge(app):
 def test_dedication_and_official_link(app):
     page = app.test_client().get("/").text
     assert "130 km in January, for Doddie</h1>" in page
-    app.config.update(DEDICATED_TO="Doddie & Gran", DEDICATION="In memory of Gran.")
+    app.config["DEDICATED_TO"] = "Doddie & Gran"
     page = app.test_client().get("/").text
     assert "130 km in January, for Doddie &amp; Gran</h1>" in page
-    assert "In memory of Gran." in page
     assert "Join in with Doddie Aid 2027" in page
 
 

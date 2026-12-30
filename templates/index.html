@@ -32,7 +32,6 @@
 <div class="hero">
   <section class="story">
     <h1>{{ target|km }} km in January, for {{ dedicated_to }}</h1>
-    {% if dedication %}<p class="lead">{{ dedication }}</p>{% endif %}
     {% if days_to_go > 0 %}
     <p class="score"><strong>{{ days_to_go }} day{{ "s" if days_to_go != 1 }} to go</strong> until the start on 1 January.</p>
     {% else %}
