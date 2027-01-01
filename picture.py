@@ -140,7 +140,7 @@ def render(activities, targets, day, name="", dedicated_to="Doddie", site_url=""
     # Where to go
     draw.rectangle((0, 1230, WIDTH, HEIGHT), fill=GOLD)
     address = site_url.split("://")[-1]
-    call = f"Follow and donate: {address}" if address else "Please donate if you can"
+    call = f"For more info: {address}" if address else "Doddie Aid 2027"
     draw.text((WIDTH / 2, 1290), call, font=fitted(call, BOLD, 50, inner), fill=NAVY, anchor="mm")
 
     out = BytesIO()

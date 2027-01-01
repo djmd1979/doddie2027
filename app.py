@@ -281,9 +281,9 @@ def register_routes(app):
         text = caption = None
         if now >= progress.START:
             activities, targets = all_activities(), app.config["TARGETS"]
-            links = app.config["SITE_URL"], app.config["JUSTGIVING_URL"]
-            text = progress.whatsapp_update(activities, targets, day, *links)
-            caption = progress.caption(activities, targets, day, app.config["DEDICATED_TO"], *links)
+            site = app.config["SITE_URL"]
+            text = progress.whatsapp_update(activities, targets, day, site)
+            caption = progress.caption(activities, targets, day, app.config["DEDICATED_TO"], site)
         return render_template("update.html", text=text, caption=caption, day=day,
                                first=progress.START, last=min(now, progress.END),
                                share_url="https://wa.me/?text=" + quote(text or "", safe=""))

@@ -139,7 +139,7 @@ def test_update_covers_yesterday_and_total(don):
     text = don.get("/update").text
     for part in ["day 4 of 31", "Monday 4 January", "Running: 5.2 km, 31 min", "Walking: 1 km",
                  "Day total: 6.2 km (target 5 km) ✅", "Total so far: 16.2 km of 130 km (12%)",
-                 "1.2 km ahead of plan", "https://example.test/give", "https://wa.me/?text=%2A"]:
+                 "1.2 km ahead of plan", "For more info: https://example.test", "https://wa.me/?text=%2A"]:
         assert part in text
     assert "day 1 of 31" in don.get("/update?day=2027-01-01").text
 
@@ -166,12 +166,12 @@ def test_no_picture_before_the_start(don):
     assert don.get("/update/picture").status_code == 404
 
 
-def test_caption_has_both_links(don):
+def test_messages_link_only_to_the_site(don):
     add(don, activity_date="2027-01-01", distance_km="5.02")
     page = don.get("/update?day=2027-01-01").text
-    for part in ["*Day 1 of 31: 5.02 km so far.*", "Donate: https://example.test/give",
-                 "getting on: https://example.test<"]:
+    for part in ["*Day 1 of 31: 5.02 km so far.*", "For more info: https://example.test<"]:
         assert part in page
+    assert "https://example.test/give" not in page
     add(don)
     assert "Day 4 of 31: 5.2 km, making 10.22 km so far." in don.get("/update").text
     add(don, activity_date="2027-01-05", distance_km="", minutes="30")

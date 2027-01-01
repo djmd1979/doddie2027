@@ -100,7 +100,7 @@ def reporting_day(today):
     return min(max(today - timedelta(days=1), START), END)
 
 
-def whatsapp_update(activities, targets, day, site_url="", justgiving_url=""):
+def whatsapp_update(activities, targets, day, site_url=""):
     todays = [a for a in activities if a["activity_date"] == day]
     done = sum((a["distance_km"] for a in activities if a["activity_date"] <= day), Decimal(0))
     day_km = sum((a["distance_km"] for a in todays), Decimal(0))
@@ -127,18 +127,13 @@ def whatsapp_update(activities, targets, day, site_url="", justgiving_url=""):
         f"*Total so far: {fmt(done)} km of {fmt(targets.total)} km ({percent}%)*",
         describe_difference(done - targets.through(day)).capitalize(),
     ]
-    links = []
     if site_url:
-        links.append(f"Follow along: {site_url}")
-    if justgiving_url:
-        links.append(f"Sponsor: {justgiving_url}")
-    if links:
-        lines += [""] + links
+        lines += ["", f"For more info: {site_url}"]
     return "\n".join(lines)
 
 
-def caption(activities, targets, day, dedicated_to, site_url="", justgiving_url=""):
-    """The message that goes with the picture. Links in a picture can't be tapped, so they go here."""
+def caption(activities, targets, day, dedicated_to, site_url=""):
+    """The message that goes with the picture. A link in a picture can't be tapped, so it goes here."""
     done = total_km(a for a in activities if a["activity_date"] <= day)
     today = [a for a in activities if a["activity_date"] == day]
     progress = f"{fmt(done)} km so far"
@@ -147,11 +142,9 @@ def caption(activities, targets, day, dedicated_to, site_url="", justgiving_url=
     lines = [
         f"*Day {day.day} of {len(DAYS)}: {progress}.*",
         "",
-        f"I’m aiming for {fmt(targets.total)} km in January for {dedicated_to}, to raise money for"
-        " research into motor neurone disease (MND). Every pound helps.",
+        f"I’m aiming for {fmt(targets.total)} km in January for {dedicated_to}, to raise"
+        " awareness of motor neurone disease (MND).",
     ]
-    if justgiving_url:
-        lines += ["", f"Donate: {justgiving_url}"]
     if site_url:
-        lines += ["", f"See how I’m getting on: {site_url}"]
+        lines += ["", f"For more info: {site_url}"]
     return "\n".join(lines)
