@@ -10,11 +10,12 @@ from zoneinfo import ZoneInfo
 
 import click
 import psycopg
-from flask import (Flask, abort, current_app, flash, g, redirect, render_template, request,
+from flask import (Flask, Response, abort, current_app, flash, g, redirect, render_template, request,
                    session, url_for)
 from psycopg.rows import dict_row
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import picture
 import progress
 
 LONDON = ZoneInfo("Europe/London")
@@ -117,6 +118,17 @@ def client_ip():
 
 def today():
     return current_app.config["TODAY"] or datetime.now(LONDON).date()
+
+
+def chosen_day():
+    """The day asked for in ?day=, or the usual reporting day if it is missing or out of range."""
+    try:
+        day = date.fromisoformat(request.args.get("day", ""))
+        if progress.START <= day <= min(today(), progress.END):
+            return day
+    except ValueError:
+        pass
+    return progress.reporting_day(today())
 
 
 def read_activity_form(form):
@@ -265,21 +277,29 @@ def register_routes(app):
     @app.get("/update")
     @login_required
     def update():
-        now = today()
-        day = progress.reporting_day(now)
-        try:
-            chosen = date.fromisoformat(request.args.get("day", ""))
-            if progress.START <= chosen <= min(now, progress.END):
-                day = chosen
-        except ValueError:
-            pass
-        text = None
+        now, day = today(), chosen_day()
+        text = caption = None
         if now >= progress.START:
-            text = progress.whatsapp_update(all_activities(), app.config["TARGETS"], day,
-                                            app.config["SITE_URL"], app.config["JUSTGIVING_URL"])
-        return render_template("update.html", text=text, day=day,
+            activities, targets = all_activities(), app.config["TARGETS"]
+            site = app.config["SITE_URL"]
+            text = progress.whatsapp_update(activities, targets, day, site)
+            caption = progress.caption(activities, targets, day, app.config["DEDICATED_TO"], site)
+        return render_template("update.html", text=text, caption=caption, day=day,
                                first=progress.START, last=min(now, progress.END),
                                share_url="https://wa.me/?text=" + quote(text or "", safe=""))
+
+    @app.get("/update/picture")
+    @login_required
+    def update_picture():
+        if today() < progress.START:
+            abort(404)
+        day = chosen_day()
+        png = picture.render(all_activities(), app.config["TARGETS"], day,
+                             app.config["PERSON_NAME"], app.config["DEDICATED_TO"],
+                             app.config["SITE_URL"])
+        return Response(png, mimetype="image/png", headers={
+            "Cache-Control": "private, no-store",
+            "Content-Disposition": f'inline; filename="doddie-aid-day-{day.day:02}.png"'})
 
 
 def register_commands(app):

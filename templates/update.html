@@ -6,19 +6,30 @@
   {% if not text %}
   <p>Your first update will be ready on 1 January 2027.</p>
   {% else %}
+  {% set picture_url = url_for('update_picture', day=day) %}
+  {% set filename = "doddie-aid-day-%02d.png" % day.day %}
   <form method="get" class="day">
     <label for="day">Day to report</label>
     <input id="day" name="day" type="date" min="{{ first }}" max="{{ last }}" value="{{ day }}">
     <button class="button quiet">Show this day</button>
   </form>
-  <pre id="update-text" class="message">{{ text }}</pre>
+  <img id="picture" class="picture" src="{{ picture_url }}" width="1080" height="1350" data-filename="{{ filename }}" alt="Picture of progress up to {{ day|day_name }}, with a fact about MND">
+  <h2>Message to go with it</h2>
+  <pre id="caption" class="message">{{ caption }}</pre>
   <p class="actions">
-    <a class="button" href="{{ share_url }}" target="_blank" rel="noopener">Share on WhatsApp</a>
-    <button class="button quiet" id="copy" type="button" hidden>Copy text</button>
-    <span id="copied" role="status"></span>
+    <button class="button" id="share" type="button" hidden>Share picture and message</button>
+    <a class="button quiet" href="{{ picture_url }}" download="{{ filename }}">Save picture</a>
+    <button class="button quiet" id="copy" type="button" hidden>Copy message</button>
+    <span id="status" role="status"></span>
   </p>
-  <p class="hint">WhatsApp opens with this text ready. You choose the chat and press send.</p>
-  <script src="{{ url_for('static', filename='copy.js') }}"></script>
+  <p class="hint">The link in the picture can’t be tapped, so send the message too. If WhatsApp leaves it out, paste it in as the caption.</p>
+
+  <details class="text-only">
+    <summary>Send a text-only update instead</summary>
+    <pre class="message">{{ text }}</pre>
+    <p><a class="button quiet" href="{{ share_url }}" target="_blank" rel="noopener">Share text on WhatsApp</a></p>
+  </details>
+  <script src="{{ url_for('static', filename='share.js') }}"></script>
   {% endif %}
 </div>
 {% endblock %}

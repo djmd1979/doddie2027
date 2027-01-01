@@ -43,6 +43,17 @@ class Targets:
         return self.through(END)
 
 
+def total_km(activities):
+    return sum((a["distance_km"] for a in activities), Decimal(0))
+
+
+def day_amount(activities, day):
+    """What was done on `day`: its distance, or its minutes if no distance was logged."""
+    same = [a for a in activities if a["activity_date"] == day]
+    km, minutes = total_km(same), sum(a["minutes"] for a in same)
+    return f"{fmt(km)} km" if km or not minutes else f"{minutes} min"
+
+
 def km_by_day(activities):
     totals = {d: Decimal(0) for d in DAYS}
     for a in activities:
@@ -89,7 +100,7 @@ def reporting_day(today):
     return min(max(today - timedelta(days=1), START), END)
 
 
-def whatsapp_update(activities, targets, day, site_url="", justgiving_url=""):
+def whatsapp_update(activities, targets, day, site_url=""):
     todays = [a for a in activities if a["activity_date"] == day]
     done = sum((a["distance_km"] for a in activities if a["activity_date"] <= day), Decimal(0))
     day_km = sum((a["distance_km"] for a in todays), Decimal(0))
@@ -116,11 +127,24 @@ def whatsapp_update(activities, targets, day, site_url="", justgiving_url=""):
         f"*Total so far: {fmt(done)} km of {fmt(targets.total)} km ({percent}%)*",
         describe_difference(done - targets.through(day)).capitalize(),
     ]
-    links = []
     if site_url:
-        links.append(f"Follow along: {site_url}")
-    if justgiving_url:
-        links.append(f"Sponsor: {justgiving_url}")
-    if links:
-        lines += [""] + links
+        lines += ["", f"For more info: {site_url}"]
+    return "\n".join(lines)
+
+
+def caption(activities, targets, day, dedicated_to, site_url=""):
+    """The message that goes with the picture. A link in a picture can't be tapped, so it goes here."""
+    done = total_km(a for a in activities if a["activity_date"] <= day)
+    today = [a for a in activities if a["activity_date"] == day]
+    progress = f"{fmt(done)} km so far"
+    if today and total_km(today) != done:
+        progress = f"{day_amount(activities, day)}, making {progress}"
+    lines = [
+        f"*Day {day.day} of {len(DAYS)}: {progress}.*",
+        "",
+        f"I’m aiming for {fmt(targets.total)} km in January for {dedicated_to}, to raise"
+        " awareness of motor neurone disease (MND).",
+    ]
+    if site_url:
+        lines += ["", f"For more info: {site_url}"]
     return "\n".join(lines)
