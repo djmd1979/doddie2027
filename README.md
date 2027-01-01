@@ -5,7 +5,7 @@ people follow along. It uses Flask, gunicorn and PostgreSQL.
 
 - `/` is public: total, plan, a day-by-day calendar and the activities.
 - `/log` adds, edits and deletes activities. It needs the password.
-- `/update` writes the daily WhatsApp message. It needs the password.
+- `/update` makes the daily WhatsApp picture and message. It needs the password.
 - `/healthz` returns `ok` when the site and its database are working.
 
 ## Set up
@@ -45,6 +45,7 @@ Targets are set by `WEEKDAY_TARGET_KM` and `WEEKEND_TARGET_KM`. Every logged dis
 towards the total, whatever the activity.
 
 The name, heading and links shown on the page come from `.env`; see `.env.example`.
-Facts about MND on the main page come from My Name'5 Doddie Foundation and the NHS.
+Facts about MND on the main page come from My Name'5 Doddie Foundation and the NHS. The daily
+facts on the WhatsApp picture are in `facts.py`, each with its source.
 
 Fonts in `static/fonts` are under the SIL Open Font Licence or the licence beside them.

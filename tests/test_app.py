@@ -2,11 +2,15 @@ import os
 import re
 from datetime import date
 from decimal import Decimal
+from io import BytesIO
 
 import psycopg
 import pytest
+from PIL import Image
 from werkzeug.security import generate_password_hash
 
+import facts
+import picture
 import progress
 from app import create_app
 
@@ -82,7 +86,7 @@ def test_dedication_and_official_link(app):
     assert "Join in with Doddie Aid 2027" in page
 
 
-@pytest.mark.parametrize("path", ["/log", "/log/1", "/update"])
+@pytest.mark.parametrize("path", ["/log", "/log/1", "/update", "/update/picture"])
 def test_private_pages_need_login(client, path):
     assert client.get(path).headers["Location"] == "/login"
 
@@ -138,6 +142,55 @@ def test_update_covers_yesterday_and_total(don):
                  "1.2 km ahead of plan", "https://example.test/give", "https://wa.me/?text=%2A"]:
         assert part in text
     assert "day 1 of 31" in don.get("/update?day=2027-01-01").text
+
+
+def test_log_page_leads_to_picture_for_latest_day(don):
+    assert "Make a picture" not in don.get("/log").text
+    add(don, activity_date="2027-01-05")
+    assert 'href="/update?day=2027-01-05"' in don.get("/log").text
+    assert 'src="/update/picture?day=2027-01-05"' in don.get("/update?day=2027-01-05").text
+
+
+def test_picture_is_a_private_png_that_changes_with_the_day(don):
+    add(don)
+    first, second = (don.get(f"/update/picture?day=2027-01-0{d}") for d in (3, 4))
+    assert first.mimetype == "image/png" and "no-store" in first.headers["Cache-Control"]
+    assert "doddie-aid-day-04.png" in second.headers["Content-Disposition"]
+    assert Image.open(BytesIO(second.data)).size == (1080, 1350)
+    assert first.data != second.data
+    assert don.get("/update/picture?day=2027-01-20").data == second.data  # future: usual day
+
+
+def test_no_picture_before_the_start(don):
+    don.application.config["TODAY"] = date(2026, 12, 31)
+    assert don.get("/update/picture").status_code == 404
+
+
+def test_caption_has_both_links(don):
+    add(don, activity_date="2027-01-01", distance_km="5.02")
+    page = don.get("/update?day=2027-01-01").text
+    for part in ["*Day 1 of 31: 5.02 km so far.*", "Donate: https://example.test/give",
+                 "getting on: https://example.test<"]:
+        assert part in page
+    add(don)
+    assert "Day 4 of 31: 5.2 km, making 10.22 km so far." in don.get("/update").text
+    add(don, activity_date="2027-01-05", distance_km="", minutes="30")
+    assert "Day 5 of 31: 30 min, making" in don.get("/update?day=2027-01-05").text
+
+
+def test_every_day_has_its_own_fact_that_fits():
+    assert len({facts.for_day(d) for d in progress.DAYS}) == len(facts.FACTS) == 31
+    face = picture.font(picture.REGULAR, 36)  # the smallest size that reads well on a phone
+    for day in progress.DAYS:
+        lines = picture.wrap(facts.for_day(day), face, picture.WIDTH - 2 * picture.MARGIN)
+        assert len(lines) * 36 * 1.28 <= 184, day
+
+
+@pytest.mark.parametrize("km", ["0", "130", "500"])
+def test_picture_copes_with_extremes(km):
+    done = [{"activity_date": progress.START, "kind": "Running", "distance_km": Decimal(km),
+             "minutes": 30}]
+    assert picture.render(done, TARGETS, progress.END, "A" * 60, "B" * 90).startswith(b"\x89PNG")
 
 
 def test_health_check(client):
